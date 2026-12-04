@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# pan-security pre-commit hook — chặn secret trước khi commit
+# Cài: cp tools/git-hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# Hoặc: bash tools/install.sh <project> (sẽ hướng dẫn)
+set -u
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+SCRIPT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+# Nếu hook nằm trong .git/hooks, pan-security scripts ở <project>/.pan-security/scripts
+# hoặc repo pan-security gốc
+if [ -d "$ROOT/.pan-security/scripts" ]; then
+  SCAN="$ROOT/.pan-security/scripts/secret-scan.sh"
+elif [ -d "$ROOT/scripts" ]; then
+  SCAN="$ROOT/scripts/secret-scan.sh"
+else
+  SCAN="$(dirname "$0")/../../scripts/secret-scan.sh"
+fi
+
+[ -f "$SCAN" ] || { echo "⚠️ pan-security secret-scan không tìm thấy — bỏ qua"; exit 0; }
+
+# Chỉ scan file sắp commit (staged)
+STAGED=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null)
+[ -z "$STAGED" ] && exit 0
+
+echo "🔒 pan-security: quét secret trong staged files..."
+FAIL=0
+for f in $STAGED; do
+  [ -f "$ROOT/$f" ] || continue
+  OUT=$(bash "$SCAN" "$ROOT/$f" --no-fail 2>&1)
+  if printf '%s' "$OUT" | grep -q '🔴'; then
+    echo "$OUT" | grep '🔴'
+    FAIL=1
+  fi
+done
+
+if [ $FAIL -eq 1 ]; then
+  echo ""
+  echo "❌ COMMIT BỊ CHẶN: phát hiện secret trong staged files."
+  echo "   → Chuyển secret vào biến môi trường / .env (đã gitignore)"
+  echo "   → Rotate key nếu đã lộ trước đó"
+  echo "   → Bypass khẩn cấp: git commit --no-verify (KHÔNG khuyến nghị)"
+  exit 1
+fi
+echo "✅ secret-scan pass"
+exit 0

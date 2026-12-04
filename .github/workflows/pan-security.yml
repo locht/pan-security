@@ -1,0 +1,17 @@
+# CI: chạy pan-security test suite trên mọi push/PR
+name: pan-security-tests
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run scanner test suite
+        run: bash tests/run-tests.sh
+      - name: Self-audit (skill-audit trên chính repo)
+        run: bash scripts/skill-audit.sh . || true   # warn-only: repo chứa docs về attack
+      - name: Shellcheck (nếu có)
+        run: shellcheck scripts/*.sh tools/*.sh 2>/dev/null || echo "shellcheck không cài — bỏ qua"
