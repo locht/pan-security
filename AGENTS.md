@@ -74,3 +74,22 @@ rule tương ứng trong `rules/` và báo user.
   — KHÔNG sửa tay bản copy.
 - Khi thêm rule mới: sửa file này + file tương ứng trong `rules/`,
   cập nhật `references/` nếu cần, chạy `tools/sync.sh`, chạy `tests/`.
+
+## Release (dành cho AI agent)
+
+Khi user yêu cầu release/version/tag mới — KHÔNG tự sửa VERSION hay `git tag`
+tay. Chạy script chuẩn:
+
+```bash
+bash tools/release.sh            # patch bump (1.1.1 → 1.1.2)
+bash tools/release.sh minor      # → 1.2.0
+bash tools/release.sh v2.0.0     # set version cụ thể
+bash tools/release.sh --dry-run  # xem trước, không làm gì
+```
+
+Script tự: bump `VERSION` → cập nhật `plugin.json` → commit `release vX.Y.Z`
+→ tag `vX.Y.Z` → push `master` + tag. Branch gốc là `master` (không phải main).
+
+Lưu ý: remote URL phải sạch — tuyệt đối không nhúng token/password vào
+`git remote` (dùng credential helper/SSH). Nếu user yêu cầu "xóa history",
+chỉ làm khi user xác nhận rõ.
