@@ -23,6 +23,9 @@ bash tools/install.sh /path/to/your/project --minimal
 
 # Sync lại sau khi sửa AGENTS.md/rules/
 bash tools/sync.sh /path/to/your/project
+
+# Client đã cài: cập nhật bản mới nhất từ repo nguồn
+bash /path/to/your/project/.pan-security/update.sh
 ```
 
 ### Cho AI agent: chỉ cần 1 prompt

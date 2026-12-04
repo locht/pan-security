@@ -66,4 +66,5 @@ git push origin master 2>&1 | tail -2
 git push -f origin "refs/tags/v$NEW" 2>&1 | tail -2
 
 echo ""
-echo "🎉 Đã release v$NEW"
+echo "🎉 Đã release v$NEW → GitHub Release sẽ tự tạo qua workflow"
+echo "   https://github.com/locht/pan-security/releases"
